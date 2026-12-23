@@ -1,5 +1,42 @@
-// Keep the preview local until a delivery endpoint is connected.
-document.querySelector('.contact-form').addEventListener('submit', event => event.preventDefault());
+const contactForm = document.querySelector('.contact-form');
+const contactStatus = document.getElementById('contact-status');
+const copyDraft = document.getElementById('copy-draft');
+
+function draftBody() {
+  const {name, email, message} = Object.fromEntries(new FormData(contactForm));
+  return [message.trim(), '', name.trim(), email.trim()].join('\n').replace(/\r?\n/g, '\r\n');
+}
+
+contactForm.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  contactStatus.textContent = '';
+  copyDraft.hidden = true;
+});
+
+contactForm.addEventListener('submit', event => {
+  event.preventDefault();
+  for (const field of contactForm.querySelectorAll('[required]')) {
+    if (!field.value.trim()) {
+      field.setCustomValidity('Please fill in this field.');
+      field.reportValidity();
+      return;
+    }
+  }
+  const subject = encodeURIComponent('Orca Tech website enquiry');
+  const url = contactForm.action + '?subject=' + subject + '&body=' + encodeURIComponent(draftBody());
+  copyDraft.hidden = !navigator.clipboard?.writeText;
+  contactStatus.textContent = 'Send the draft in your email app. If it didn’t open, use the address above.';
+  window.location.href = url;
+});
+
+copyDraft.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(draftBody());
+    contactStatus.textContent = 'Message copied. Paste it into an email to the address above.';
+  } catch {
+    contactStatus.textContent = 'Select your message and copy it into your email app.';
+  }
+});
 
 const hero = document.querySelector('.v1-hero');
 const film = document.querySelector('#field-motion');

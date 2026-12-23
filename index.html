@@ -87,19 +87,21 @@
     <h2 id="contact-heading">We’d love to talk about our work <span>and see how we can help you!</span></h2>
     <img class="shearwater" src="assets/shearwater.webp" alt="" width="1536" height="1024" decoding="async">
   </div>
-  <form class="contact-form" aria-label="Contact Orca Tech" aria-describedby="contact-status" method="post">
+  <form class="contact-form" aria-label="Contact Orca Tech" method="post" action="mailto:cofounder@orcasystems.in" enctype="text/plain">
     <label for="contact-name">Name
-      <input id="contact-name" name="name" autocomplete="name" type="text" required>
+      <input id="contact-name" name="name" maxlength="120" autocomplete="name" type="text" required>
     </label>
     <label for="contact-email">Email
-      <input id="contact-email" name="email" autocomplete="email" type="email" autocapitalize="none" spellcheck="false" required>
+      <input id="contact-email" name="email" maxlength="254" autocomplete="email" type="email" autocapitalize="none" spellcheck="false" required>
     </label>
     <label for="contact-message" class="contact-message">Message
-      <textarea id="contact-message" name="message" rows="3" required></textarea>
+      <textarea id="contact-message" name="message" maxlength="3000" rows="3" required></textarea>
     </label>
     <div class="contact-actions">
-      <p id="contact-status">Sending is off in this preview.</p>
-      <button type="submit" aria-describedby="contact-status" disabled>Send message</button>
+      <a class="contact-address" href="mailto:cofounder@orcasystems.in">cofounder@orcasystems.in</a>
+      <button type="submit" aria-describedby="contact-status">Open email app</button>
+      <button id="copy-draft" class="copy-draft" type="button" hidden>Copy message</button>
+      <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
     </div>
   </form>
 </section>
