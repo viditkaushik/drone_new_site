@@ -84,26 +84,34 @@
 <section class="reach" id="contact" aria-labelledby="contact-heading">
   <div class="reach-head"><p>Contact</p><a href="#top">Back to top</a></div>
   <div class="reach-center">
-    <h2 id="contact-heading">We’d love to talk about our work <span>and see how we can help you!</span></h2>
-    <img class="shearwater" src="assets/shearwater.webp" alt="" width="1536" height="1024" decoding="async">
-  </div>
-  <form class="contact-form" aria-label="Contact Orca Tech" method="post" action="mailto:cofounder@orcasystems.in" enctype="text/plain">
-    <label for="contact-name">Name
-      <input id="contact-name" name="name" maxlength="120" autocomplete="name" type="text" required>
-    </label>
-    <label for="contact-email">Email
-      <input id="contact-email" name="email" maxlength="254" autocomplete="email" type="email" autocapitalize="none" spellcheck="false" required>
-    </label>
-    <label for="contact-message" class="contact-message">Message
-      <textarea id="contact-message" name="message" maxlength="3000" rows="3" required></textarea>
-    </label>
-    <div class="contact-actions">
-      <a class="contact-address" href="mailto:cofounder@orcasystems.in">cofounder@orcasystems.in</a>
-      <button type="submit" aria-describedby="contact-status">Open email app</button>
-      <button id="copy-draft" class="copy-draft" type="button" hidden>Copy message</button>
-      <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
+    <div class="reach-intro">
+      <h2 id="contact-heading">Let’s talk.</h2>
+      <p>Tell us what you’re working on and how we can help.</p>
+      <figure class="reach-bird" aria-hidden="true">
+        <img class="shearwater" src="assets/shearwater.webp" alt="" width="1536" height="1024" decoding="async">
+      </figure>
     </div>
-  </form>
+    <form class="contact-form" aria-labelledby="contact-heading" method="post" action="/api/contact">
+      <label for="contact-name">Name
+        <input id="contact-name" name="name" maxlength="120" autocomplete="name" required>
+      </label>
+      <label for="contact-email">Email
+        <input id="contact-email" name="email" maxlength="254" autocomplete="email" type="email" required>
+      </label>
+      <label for="contact-message">Message
+        <textarea id="contact-message" name="message" maxlength="3000" rows="5" required></textarea>
+      </label>
+      <div class="contact-trap" aria-hidden="true">
+        <label for="contact-website">Leave this field blank</label>
+        <input id="contact-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="contact-actions">
+        <button type="submit" aria-describedby="contact-status">Send message</button>
+        <a class="contact-address" href="mailto:contact@orcasystems.in">contact@orcasystems.in</a>
+      </div>
+      <p id="contact-status" class="contact-status" role="status"></p>
+    </form>
+  </div>
 </section>
 
 </main>

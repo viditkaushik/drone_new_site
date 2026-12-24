@@ -1,20 +1,20 @@
 const contactForm = document.querySelector('.contact-form');
 const contactStatus = document.getElementById('contact-status');
-const copyDraft = document.getElementById('copy-draft');
-
-function draftBody() {
-  const {name, email, message} = Object.fromEntries(new FormData(contactForm));
-  return [message.trim(), '', name.trim(), email.trim()].join('\n').replace(/\r?\n/g, '\r\n');
-}
+const contactSubmit = contactForm.querySelector('button[type="submit"]');
+const contactBird = document.querySelector('.reach-bird');
 
 contactForm.addEventListener('input', event => {
   event.target.setCustomValidity('');
-  contactStatus.textContent = '';
-  copyDraft.hidden = true;
+  if (!contactSubmit.disabled) {
+    contactStatus.textContent = '';
+    delete contactStatus.dataset.state;
+  }
 });
 
-contactForm.addEventListener('submit', event => {
+contactForm.addEventListener('submit', async event => {
   event.preventDefault();
+  if (contactSubmit.disabled) return;
+
   for (const field of contactForm.querySelectorAll('[required]')) {
     if (!field.value.trim()) {
       field.setCustomValidity('Please fill in this field.');
@@ -22,19 +22,47 @@ contactForm.addEventListener('submit', event => {
       return;
     }
   }
-  const subject = encodeURIComponent('Orca Tech website enquiry');
-  const url = contactForm.action + '?subject=' + subject + '&body=' + encodeURIComponent(draftBody());
-  copyDraft.hidden = !navigator.clipboard?.writeText;
-  contactStatus.textContent = 'Send the draft in your email app. If it didn’t open, use the address above.';
-  window.location.href = url;
-});
 
-copyDraft.addEventListener('click', async () => {
+  const payload = Object.fromEntries(new FormData(contactForm));
+  contactSubmit.disabled = true;
+  contactSubmit.textContent = 'Sending…';
+  contactStatus.textContent = 'Sending your message…';
+  delete contactStatus.dataset.state;
+  const fields = contactForm.querySelectorAll('[required]');
+  fields.forEach(field => { field.readOnly = true; });
+
   try {
-    await navigator.clipboard.writeText(draftBody());
-    contactStatus.textContent = 'Message copied. Paste it into an email to the address above.';
-  } catch {
-    contactStatus.textContent = 'Select your message and copy it into your email app.';
+    const response = await fetch(contactForm.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok || result.sent !== true) {
+      throw new Error(result.error || 'Your message couldn’t be sent. Please try again.');
+    }
+
+    contactForm.reset();
+    contactStatus.dataset.state = 'sent';
+    contactStatus.textContent = 'Message sent. Thanks for getting in touch.';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      contactBird.animate([
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: 'translate(8%, -10%) rotate(-7deg)', opacity: 1, offset: .2 },
+        { transform: 'translate(45%, -36%) rotate(-12deg)', opacity: 0, offset: .62 },
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 0, offset: .63 },
+        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 1 },
+      ], { duration: 1450, easing: 'ease-in-out' });
+    }
+  } catch (error) {
+    contactStatus.dataset.state = 'error';
+    contactStatus.textContent = error instanceof SyntaxError || error instanceof TypeError
+      ? 'Your message couldn’t be sent. Please try again.'
+      : error.message;
+  } finally {
+    fields.forEach(field => { field.readOnly = false; });
+    contactSubmit.disabled = false;
+    contactSubmit.textContent = 'Send message';
   }
 });
 
