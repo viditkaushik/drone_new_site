@@ -82,24 +82,24 @@
 </section>
 
 <section class="reach" id="contact" aria-labelledby="contact-heading">
-  <div class="reach-head"><p>Contact</p><a href="#top">Back to top</a></div>
   <div class="reach-center">
     <div class="reach-intro">
       <h2 id="contact-heading">Let’s talk.</h2>
-      <p>Tell us what you’re working on and how we can help.</p>
+      <p>Tell us what you’re working on.</p>
       <figure class="reach-bird" aria-hidden="true">
         <img class="shearwater" src="assets/shearwater.webp" alt="" width="1536" height="1024" decoding="async">
       </figure>
     </div>
     <form class="contact-form" aria-labelledby="contact-heading" method="post" action="/api/contact">
-      <label for="contact-name">Name
-        <input id="contact-name" name="name" maxlength="120" autocomplete="name" required>
+      <div class="letter-to"><span>To</span><a href="mailto:contact@orcasystems.in">contact@orcasystems.in</a></div>
+      <label for="contact-name">From
+        <input id="contact-name" name="name" maxlength="120" autocomplete="name" placeholder="Your name" required>
       </label>
-      <label for="contact-email">Email
-        <input id="contact-email" name="email" maxlength="254" autocomplete="email" type="email" required>
+      <label for="contact-email">Reply to
+        <input id="contact-email" name="email" maxlength="254" autocomplete="email" placeholder="Your email" type="email" required>
       </label>
-      <label for="contact-message">Message
-        <textarea id="contact-message" name="message" maxlength="3000" rows="5" required></textarea>
+      <label for="contact-message" class="letter-body">Message
+        <textarea id="contact-message" name="message" maxlength="3000" rows="3" placeholder="Write your message…" required></textarea>
       </label>
       <div class="contact-trap" aria-hidden="true">
         <label for="contact-website">Leave this field blank</label>
@@ -107,7 +107,7 @@
       </div>
       <div class="contact-actions">
         <button type="submit" aria-describedby="contact-status">Send message</button>
-        <a class="contact-address" href="mailto:contact@orcasystems.in">contact@orcasystems.in</a>
+        <a href="#top">Back to top</a>
       </div>
       <p id="contact-status" class="contact-status" role="status"></p>
     </form>
