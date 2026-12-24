@@ -3,28 +3,66 @@ const contactStatus = document.getElementById('contact-status');
 const contactSubmit = contactForm.querySelector('button[type="submit"]');
 const contactBird = document.querySelector('.reach-bird');
 
-function landBird() {
-  contactBird.classList.remove('lifting', 'departing');
-  contactBird.querySelector('.flight-art')?.remove();
-}
+const contactIntro = contactBird.parentElement;
+const thanks = contactIntro.querySelector('.contact-thanks');
 
-function startWingbeats() {
-  landBird();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const art = document.createElement('span');
-  art.className = 'flight-art';
-  contactBird.append(art);
-  for (const part of ['far-wing', 'bird-body', 'near-wing']) {
-    const layer = document.createElement('span');
-    layer.className = 'flight-layer ' + part;
-    art.append(layer);
+// Flex the original feathers progressively from shoulder to tip. Each strip
+// shares the same surface, so the shoulders never separate from the body.
+function animateWings() {
+  const image = contactBird.querySelector('img');
+  if (!image.naturalWidth) return;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.width = 1536;
+  canvas.height = 1536;
+  contactBird.append(canvas);
+  const start = performance.now();
+
+  function draw(now) {
+    const elapsed = (now - start) / 1000;
+    if (elapsed >= 2.7) {
+      canvas.remove();
+      return;
+    }
+    const phase = elapsed * 8.8;
+    const strength = Math.min(1, elapsed * 3);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // The head, bill and tail stay rigid. The distant wing passes above the bill.
+    ctx.drawImage(image, 625, 0, 445, 1024, 625, 256, 445, 1024);
+    ctx.drawImage(image, 1070, 280, 466, 744, 1070, 536, 466, 744);
+    for (let x = 0; x < 1536; x++) {
+      if (x >= 625 && x < 1070) continue;
+      const near = x < 625;
+      const span = near ? (625 - x) / 625 : (x - 1070) / 466;
+      const beat = phase - .85 * span;
+      const lift = near ? 350 * Math.sin(beat) + 220 : 178 * Math.sin(beat) + 37;
+      const y = 256 - strength * span ** 1.55 * lift;
+      const height = near ? 1024 : 280;
+      ctx.drawImage(image, x, 0, 1, height, x, y, 1, height);
+    }
+    requestAnimationFrame(draw);
   }
-  contactBird.classList.add('lifting');
+  draw(start);
 }
 
-contactBird.addEventListener('animationend', event => {
-  if (event.animationName === 'carry-letter') landBird();
-});
+function showThanks() {
+  if (contactIntro.classList.contains('delivered')) return;
+  contactIntro.classList.add('delivered');
+  thanks.removeAttribute('aria-hidden');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const envelope = contactBird.querySelector('.envelope');
+  const button = contactSubmit.getBoundingClientRect();
+  const bird = contactBird.getBoundingClientRect();
+  envelope.style.setProperty('--pickup-x', (button.left + button.width / 2 - bird.left - bird.width * .754) + 'px');
+  envelope.style.setProperty('--pickup-y', (button.top - bird.top - bird.height * .295) + 'px');
+  contactBird.classList.add('collecting');
+  envelope.addEventListener('animationend', event => {
+    if (event.animationName !== 'pickup') return;
+    contactBird.classList.add('departing');
+    animateWings();
+  }, { once: true });
+}
 
 contactForm.addEventListener('input', event => {
   event.target.setCustomValidity('');
@@ -47,7 +85,6 @@ contactForm.addEventListener('submit', async event => {
   }
 
   const payload = Object.fromEntries(new FormData(contactForm));
-  startWingbeats();
   contactSubmit.disabled = true;
   contactSubmit.textContent = 'Sending…';
   contactStatus.textContent = 'Sending your message…';
@@ -67,11 +104,9 @@ contactForm.addEventListener('submit', async event => {
     }
 
     contactForm.reset();
-    contactStatus.dataset.state = 'sent';
-    contactStatus.textContent = 'Message sent. Thanks for getting in touch.';
-    contactBird.classList.replace('lifting', 'departing');
+    contactStatus.textContent = '';
+    showThanks();
   } catch (error) {
-    landBird();
     contactStatus.dataset.state = 'error';
     contactStatus.textContent = error instanceof SyntaxError || error instanceof TypeError
       ? 'Your message couldn’t be sent. Please try again.'
