@@ -48,6 +48,21 @@ function animateWings() {
 
 function showThanks() {
   if (contactIntro.classList.contains('delivered')) return;
+  const messageRow = contactForm.querySelector('.letter-body');
+
+  function alignThanks() {
+    const formTop = contactForm.getBoundingClientRect().top;
+    const fieldsBottom = messageRow.getBoundingClientRect().bottom;
+    const introTop = contactIntro.getBoundingClientRect().top;
+    const center = (formTop + fieldsBottom) / 2 - introTop;
+    thanks.style.setProperty('--fields-center', center + 'px');
+  }
+
+  alignThanks();
+  const layoutObserver = new ResizeObserver(alignThanks);
+  layoutObserver.observe(contactForm);
+  layoutObserver.observe(contactIntro);
+
   contactIntro.classList.add('delivered');
   thanks.removeAttribute('aria-hidden');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

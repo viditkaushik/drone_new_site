@@ -317,6 +317,14 @@ html:has(dialog[open]){overflow:hidden}
   opacity: 0;
   visibility: hidden;
 }
+
+@media (min-width: 761px), (min-width: 581px) and (orientation: landscape) {
+  .contact-thanks {
+    top: var(--fields-center, 50%);
+    bottom: auto;
+    translate: 0 -50%;
+  }
+}
 .contact-thanks span { color: #67737e; margin-top: .24em; }
 .delivered :is(h2, p, .reach-bird) { opacity: 0; visibility: hidden; }
 .delivered .contact-thanks { opacity: 1; visibility: visible; }
