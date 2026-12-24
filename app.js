@@ -3,6 +3,29 @@ const contactStatus = document.getElementById('contact-status');
 const contactSubmit = contactForm.querySelector('button[type="submit"]');
 const contactBird = document.querySelector('.reach-bird');
 
+function landBird() {
+  contactBird.classList.remove('lifting', 'departing');
+  contactBird.querySelector('.flight-art')?.remove();
+}
+
+function startWingbeats() {
+  landBird();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const art = document.createElement('span');
+  art.className = 'flight-art';
+  contactBird.append(art);
+  for (const part of ['far-wing', 'bird-body', 'near-wing']) {
+    const layer = document.createElement('span');
+    layer.className = 'flight-layer ' + part;
+    art.append(layer);
+  }
+  contactBird.classList.add('lifting');
+}
+
+contactBird.addEventListener('animationend', event => {
+  if (event.animationName === 'carry-letter') landBird();
+});
+
 contactForm.addEventListener('input', event => {
   event.target.setCustomValidity('');
   if (!contactSubmit.disabled) {
@@ -24,6 +47,7 @@ contactForm.addEventListener('submit', async event => {
   }
 
   const payload = Object.fromEntries(new FormData(contactForm));
+  startWingbeats();
   contactSubmit.disabled = true;
   contactSubmit.textContent = 'Sending…';
   contactStatus.textContent = 'Sending your message…';
@@ -45,16 +69,9 @@ contactForm.addEventListener('submit', async event => {
     contactForm.reset();
     contactStatus.dataset.state = 'sent';
     contactStatus.textContent = 'Message sent. Thanks for getting in touch.';
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      contactBird.animate([
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0 },
-        { transform: 'translate(8%, -10%) rotate(-7deg)', opacity: 1, offset: .2 },
-        { transform: 'translate(45%, -36%) rotate(-12deg)', opacity: 0, offset: .62 },
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 0, offset: .63 },
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 1 },
-      ], { duration: 1450, easing: 'ease-in-out' });
-    }
+    contactBird.classList.replace('lifting', 'departing');
   } catch (error) {
+    landBird();
     contactStatus.dataset.state = 'error';
     contactStatus.textContent = error instanceof SyntaxError || error instanceof TypeError
       ? 'Your message couldn’t be sent. Please try again.'

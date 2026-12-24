@@ -192,7 +192,7 @@ html:has(dialog[open]){overflow:hidden}
 .reach-center {
   display: grid;
   grid-template-columns:  .92fr 1.08fr;
-  align-items: center;
+  align-items: end;
   gap: 7vw;
   width: min(100%, 98rem);
   margin: auto;
@@ -211,7 +211,9 @@ html:has(dialog[open]){overflow:hidden}
   letter-spacing: -.025em;
 }
 .reach-bird {
-  width: min(100%, 58svh);
+  position: relative;
+  width: min(100%, 54svh);
+  translate: 0 1.6%;
   margin: 2svh auto 0;
   mix-blend-mode: multiply;
   pointer-events: none;
@@ -220,21 +222,22 @@ html:has(dialog[open]){overflow:hidden}
 .contact-form {
   position: relative;
   min-width: 0;
-  font-size: clamp(1rem, 1.55vw, 1.6rem);
+  --row: clamp(3rem, 9svh, 6rem);
+  font-size: clamp(1rem, 1.3vw, 1.35rem);
+  line-height: 1.4;
   letter-spacing: -.025em;
 }
 .contact-form > label, .letter-to {
   display: grid;
-  grid-template-columns: 22% minmax(0, 1fr);
+  grid-template-columns: max(24%, 4.7em) minmax(0, 1fr);
   align-items: center;
   color: #53616a;
-  font-size: clamp(.875rem, 1.05vw, 1.1rem);
-  letter-spacing: 0;
+
   border-bottom: 1px solid #a9ada9;
-  min-height: clamp(3rem, 9svh, 6rem);
+  min-height: var(--row);
 }
 .letter-to a, .contact-form :is(input, textarea) {
-  font: 400 clamp(1rem, 1.55vw, 1.6rem)/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: inherit;
   letter-spacing: -.025em;
   color: #16213a;
 }
@@ -250,9 +253,10 @@ html:has(dialog[open]){overflow:hidden}
 }
 .contact-form :is(input, textarea)::placeholder { color: #626b73; opacity: 1; }
 .contact-form label:focus-within { border-color: currentColor; box-shadow: 0 1px #16213a; color: #16213a; }
-.contact-form .letter-body { display: block; padding-top: 2.6svh; }
+.contact-form .letter-body { align-items: start; padding-top: calc((var(--row) - 1.4em) / 2); }
 .contact-form textarea {
   display: block;
+  padding: 0;
   resize: none;
   height: clamp(5rem, 16svh, 13rem);
 }
@@ -263,7 +267,7 @@ html:has(dialog[open]){overflow:hidden}
   justify-content: space-between;
   margin-top: 3.8svh;
 }
-.contact-actions a { color: #53616a; font-size: .925rem; letter-spacing: 0; padding-block: .8rem; }
+.contact-actions a { color: #53616a; font: inherit; padding-block: .8rem; }
 .contact-actions button {
   display: flex;
   align-items: center;
@@ -271,31 +275,97 @@ html:has(dialog[open]){overflow:hidden}
   padding: .85em 1.5em;
   border-radius: 3em;
   background: #16213a;
-  border: none;
-  color: var(--paper);
-  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  border: 1px solid #16213a;
+  color: #edebe3;
+  font: inherit;
   letter-spacing: -.02em;
-  transition: background .2s;
+  transition: background .2s, color .2s;
 }
-.contact-actions button:enabled:hover { background: #304e65; }
+.contact-actions button:enabled:is(:hover, :focus-visible) { background: #edebe3; color: #16213a; }
 .contact-actions button:disabled { cursor: wait; opacity: .75; }
-.contact-status { margin-top: .8rem; min-height: 1.4em; font-size: .95rem; letter-spacing: 0; }
+.contact-status { position: absolute; inset: 100% 0 auto; margin-top: .8rem; min-height: 1.4em; font-size: .95rem; letter-spacing: 0; }
 .contact-status[data-state="error"] { color: #863d33; }
 @media (max-width: 760px) and (orientation: portrait), (max-width: 580px) {
   .reach { padding: 3svh 6vw; }
-  .reach-center { grid-template-columns: minmax(0, 1fr); gap: 3svh; }
+  .reach-center { grid-template-columns: minmax(0, 1fr); gap: 3svh; align-items: center; }
   .reach-intro { display: flex; flex-direction: column; justify-content: center; min-height: 18svh; }
   .reach h2 { font-size: min(12vw, 8svh); }
   .reach-intro p { max-width: 17ch; margin-top: .5rem; line-height: 1.35; }
   .reach-bird { position: absolute; width: 45%; right: -3%; top: 50%; translate: 0 -50%; margin: 0; }
-  .contact-form > label, .letter-to { min-height: clamp(2.8rem, 8svh, 4.5rem); }
+  .contact-form { --row: clamp(2.8rem, 8svh, 4.5rem); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .reach { padding-block: 1svh; }
   .reach-center { gap: 3vw; grid-template-columns: 40% 57%; }
   .reach h2 { font-size: 7vw; }
-  .contact-form > label, .letter-to { min-height: 2.4rem; }
+  .contact-form { --row: 2.5rem; }
   .contact-form textarea { height: 3.5rem; }
   .contact-actions { margin-top: 2svh; }
   .contact-status:empty { display: none; }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .reach-bird:is(.lifting, .departing) .shearwater { visibility: hidden; }
+  .flight-art { position: absolute; inset: 0; }
+  .flight-layer {
+    position: absolute;
+    inset: 0;
+    background: url(assets/shearwater.webp) center / contain no-repeat;
+  }
+  /* The two shoulder seams follow the feather edges of the original plate. */
+  .far-wing {
+    clip-path: polygon(59% 33%, 63% 27%, 60% 0, 100% 0, 100% 28%, 76% 27%, 70% 29%, 67% 28%);
+    transform-origin: 65% 29%;
+    animation: far-stroke .64s ease-in-out infinite;
+  }
+  .bird-body {
+    clip-path: polygon(36% 40%, 52% 38%, 64% 28%, 68% 27.6%, 71% 29%, 78% 27%, 80% 70%, 38% 70%, 46% 56%, 46% 50%);
+  }
+  .near-wing {
+    clip-path: polygon(0 38%, 54% 37%, 59% 40%, 55% 46%, 45% 56%, 37% 58%, 36% 100%, 0 100%);
+    transform-origin: 52% 44%;
+    animation: near-stroke .64s ease-in-out infinite;
+  }
+  .departing {
+    z-index: 1;
+    animation: carry-letter 2.4s ease-in forwards;
+  }
+  .departing .flight-art::after {
+    content: "";
+    position: absolute;
+    left: 74.8%;
+    top: 29.5%;
+    width: 10%;
+    aspect-ratio: 1.55;
+    border: 1px solid #16213a;
+    background: linear-gradient(35deg, transparent 49%, #16213a 50% 51%, transparent 52%) left top / 51% 65% no-repeat,
+                linear-gradient(-35deg, transparent 49%, #16213a 50% 51%, transparent 52%) right top / 51% 65% no-repeat, #faf9ef;
+    transform-origin: top left;
+    animation: letter-swing .64s ease-in-out infinite alternate;
+  }
+  @keyframes near-stroke {
+    45% { transform: rotate(48deg) rotateX(32deg); }
+    85% { transform: rotate(-9deg); }
+  }
+  @keyframes far-stroke {
+    43% { transform: rotate(-29deg) rotateX(18deg); }
+    83% { transform: rotate(16deg); }
+  }
+  @keyframes letter-swing { from { transform: rotate(14deg); } to { transform: rotate(35deg); } }
+  @keyframes carry-letter {
+    12% { transform: translate(2%, 4%) rotate(3deg); }
+    37% { transform: translate(18%, -34%) rotate(-9deg) scale(.86); }
+    70% { transform: translate(47vw, -72svh) scale(.52); opacity: 1; }
+    79% { transform: translate(65vw, -110svh) scale(.35); opacity: 0; }
+    80% { transform: none; opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+
+
+
+  .departing .flight-art { animation: hide-art 2.4s step-end; }
+  .departing .shearwater { animation: restore-art 2.4s step-end; }
+  @keyframes hide-art { 80%, 100% { visibility: hidden; } }
+  @keyframes restore-art { 80%, 100% { visibility: visible; } }
 }
